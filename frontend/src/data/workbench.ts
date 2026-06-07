@@ -1,4 +1,129 @@
-import type { FeatureItem, KpiItem, OperationRecord } from "../types";
+import type { FeatureItem, KpiItem, OperationRecord, EnvironmentMonitorData, ZoneEnvironment, EnvironmentAlert } from "../types";
+
+const environmentThresholds = {
+  temperatureMin: 18,
+  temperatureMax: 26,
+  humidityMin: 40,
+  humidityMax: 65,
+  noiseMax: 55,
+};
+
+const localZones: ZoneEnvironment[] = [
+  {
+    id: "zone-a1",
+    name: "A区一层静音区",
+    type: "静音区",
+    temperature: 24.5,
+    humidity: 52,
+    noise: 38,
+    lastUpdate: "2026-06-07 14:32:00",
+    temperatureAlert: false,
+    humidityAlert: false,
+    noiseAlert: false,
+  },
+  {
+    id: "zone-a2",
+    name: "A区二层静音区",
+    type: "静音区",
+    temperature: 27.2,
+    humidity: 48,
+    noise: 42,
+    lastUpdate: "2026-06-07 14:31:45",
+    temperatureAlert: true,
+    humidityAlert: false,
+    noiseAlert: false,
+  },
+  {
+    id: "zone-b1",
+    name: "B区讨论区",
+    type: "讨论区",
+    temperature: 23.8,
+    humidity: 55,
+    noise: 62,
+    lastUpdate: "2026-06-07 14:32:10",
+    temperatureAlert: false,
+    humidityAlert: false,
+    noiseAlert: true,
+  },
+  {
+    id: "zone-c1",
+    name: "C区窗景区",
+    type: "窗景区",
+    temperature: 22.5,
+    humidity: 72,
+    noise: 45,
+    lastUpdate: "2026-06-07 14:31:50",
+    temperatureAlert: false,
+    humidityAlert: true,
+    noiseAlert: false,
+  },
+  {
+    id: "zone-d1",
+    name: "D区休息区",
+    type: "休息区",
+    temperature: 25.1,
+    humidity: 58,
+    noise: 48,
+    lastUpdate: "2026-06-07 14:32:05",
+    temperatureAlert: false,
+    humidityAlert: false,
+    noiseAlert: false,
+  },
+  {
+    id: "zone-a3",
+    name: "A区三层静音区",
+    type: "静音区",
+    temperature: 23.2,
+    humidity: 50,
+    noise: 35,
+    lastUpdate: "2026-06-07 14:31:55",
+    temperatureAlert: false,
+    humidityAlert: false,
+    noiseAlert: false,
+  },
+];
+
+const localAlerts: EnvironmentAlert[] = [
+  {
+    zoneId: "zone-a2",
+    zoneName: "A区二层静音区",
+    zoneType: "静音区",
+    metric: "temperature",
+    metricLabel: "温度",
+    value: 27.2,
+    threshold: 26,
+    severity: "warning",
+    message: "A区二层静音区 温度过高",
+  },
+  {
+    zoneId: "zone-b1",
+    zoneName: "B区讨论区",
+    zoneType: "讨论区",
+    metric: "noise",
+    metricLabel: "噪音",
+    value: 62,
+    threshold: 55,
+    severity: "warning",
+    message: "B区讨论区 噪音超标",
+  },
+  {
+    zoneId: "zone-c1",
+    zoneName: "C区窗景区",
+    zoneType: "窗景区",
+    metric: "humidity",
+    metricLabel: "湿度",
+    value: 72,
+    threshold: 65,
+    severity: "warning",
+    message: "C区窗景区 湿度过高",
+  },
+];
+
+export const localEnvironment: EnvironmentMonitorData = {
+  zones: localZones,
+  alerts: localAlerts,
+  thresholds: environmentThresholds,
+};
 
 export const localFeatures: FeatureItem[] = [
   {

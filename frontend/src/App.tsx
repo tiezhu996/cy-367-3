@@ -7,6 +7,8 @@ import type { OverviewResponse } from "./types";
 import { FeatureStrip } from "./components/FeatureStrip";
 import { MetricGrid } from "./components/MetricGrid";
 import { OperationsTable } from "./components/OperationsTable";
+import { EnvironmentMonitor } from "./components/EnvironmentMonitor";
+import { AlertCarousel } from "./components/AlertCarousel";
 
 export default function App() {
   const [overview, setOverview] = useState<OverviewResponse>(createFallbackOverview());
@@ -31,6 +33,7 @@ export default function App() {
         <a className="rounded-md bg-accent px-4 py-2 font-bold text-white" href={REQUEST_MESSAGES.healthPath}>API Health</a>
       </header>
       <section className="workspace">
+        <AlertCarousel alerts={overview.environment.alerts} />
         <div className="lead-grid">
           <article className="hero-panel">
             <span className="pill">{notice}</span>
@@ -44,6 +47,10 @@ export default function App() {
           <h2 className="mb-5 text-2xl font-black">运营任务流</h2>
           <OperationsTable records={overview.records} />
         </section>
+        <EnvironmentMonitor
+          zones={overview.environment.zones}
+          thresholds={overview.environment.thresholds}
+        />
       </section>
     </main>
   );

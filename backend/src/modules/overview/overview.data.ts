@@ -1,7 +1,171 @@
+const environmentThresholds = {
+  temperatureMin: 18,
+  temperatureMax: 26,
+  humidityMin: 40,
+  humidityMax: 65,
+  noiseMax: 55,
+};
+
+const zoneEnvironmentData = [
+  {
+    id: "zone-a1",
+    name: "A区一层静音区",
+    type: "静音区",
+    temperature: 24.5,
+    humidity: 52,
+    noise: 38,
+    lastUpdate: "2026-06-07 14:32:00",
+  },
+  {
+    id: "zone-a2",
+    name: "A区二层静音区",
+    type: "静音区",
+    temperature: 27.2,
+    humidity: 48,
+    noise: 42,
+    lastUpdate: "2026-06-07 14:31:45",
+  },
+  {
+    id: "zone-b1",
+    name: "B区讨论区",
+    type: "讨论区",
+    temperature: 23.8,
+    humidity: 55,
+    noise: 62,
+    lastUpdate: "2026-06-07 14:32:10",
+  },
+  {
+    id: "zone-c1",
+    name: "C区窗景区",
+    type: "窗景区",
+    temperature: 22.5,
+    humidity: 72,
+    noise: 45,
+    lastUpdate: "2026-06-07 14:31:50",
+  },
+  {
+    id: "zone-d1",
+    name: "D区休息区",
+    type: "休息区",
+    temperature: 25.1,
+    humidity: 58,
+    noise: 48,
+    lastUpdate: "2026-06-07 14:32:05",
+  },
+  {
+    id: "zone-a3",
+    name: "A区三层静音区",
+    type: "静音区",
+    temperature: 23.2,
+    humidity: 50,
+    noise: 35,
+    lastUpdate: "2026-06-07 14:31:55",
+  },
+];
+
+function checkAlerts(zones: typeof zoneEnvironmentData, thresholds: typeof environmentThresholds) {
+  const alerts: Array<{
+    zoneId: string;
+    zoneName: string;
+    zoneType: string;
+    metric: "temperature" | "humidity" | "noise";
+    metricLabel: string;
+    value: number;
+    threshold: number;
+    severity: "warning" | "danger";
+    message: string;
+  }> = [];
+
+  zones.forEach((zone) => {
+    const tempAlert = zone.temperature > thresholds.temperatureMax || zone.temperature < thresholds.temperatureMin;
+    const humidAlert = zone.humidity > thresholds.humidityMax || zone.humidity < thresholds.humidityMin;
+    const noiseAlert = zone.noise > thresholds.noiseMax;
+
+    if (zone.temperature > thresholds.temperatureMax) {
+      alerts.push({
+        zoneId: zone.id,
+        zoneName: zone.name,
+        zoneType: zone.type,
+        metric: "temperature",
+        metricLabel: "温度",
+        value: zone.temperature,
+        threshold: thresholds.temperatureMax,
+        severity: zone.temperature - thresholds.temperatureMax > 2 ? "danger" : "warning",
+        message: `${zone.name} 温度过高`,
+      });
+    } else if (zone.temperature < thresholds.temperatureMin) {
+      alerts.push({
+        zoneId: zone.id,
+        zoneName: zone.name,
+        zoneType: zone.type,
+        metric: "temperature",
+        metricLabel: "温度",
+        value: zone.temperature,
+        threshold: thresholds.temperatureMin,
+        severity: "warning",
+        message: `${zone.name} 温度过低`,
+      });
+    }
+
+    if (zone.humidity > thresholds.humidityMax) {
+      alerts.push({
+        zoneId: zone.id,
+        zoneName: zone.name,
+        zoneType: zone.type,
+        metric: "humidity",
+        metricLabel: "湿度",
+        value: zone.humidity,
+        threshold: thresholds.humidityMax,
+        severity: "warning",
+        message: `${zone.name} 湿度过高`,
+      });
+    } else if (zone.humidity < thresholds.humidityMin) {
+      alerts.push({
+        zoneId: zone.id,
+        zoneName: zone.name,
+        zoneType: zone.type,
+        metric: "humidity",
+        metricLabel: "湿度",
+        value: zone.humidity,
+        threshold: thresholds.humidityMin,
+        severity: "warning",
+        message: `${zone.name} 湿度过低`,
+      });
+    }
+
+    if (zone.noise > thresholds.noiseMax) {
+      alerts.push({
+        zoneId: zone.id,
+        zoneName: zone.name,
+        zoneType: zone.type,
+        metric: "noise",
+        metricLabel: "噪音",
+        value: zone.noise,
+        threshold: thresholds.noiseMax,
+        severity: zone.noise - thresholds.noiseMax > 10 ? "danger" : "warning",
+        message: `${zone.name} 噪音超标`,
+      });
+    }
+
+    (zone as any).temperatureAlert = tempAlert;
+    (zone as any).humidityAlert = humidAlert;
+    (zone as any).noiseAlert = noiseAlert;
+  });
+
+  return alerts;
+}
+
+const alerts = checkAlerts(zoneEnvironmentData, environmentThresholds);
+
 export const overviewData = {
   "appName": "自习室智能运营系统",
   "appCode": "ldstudyroom",
   "description": "面向付费自习室/共享自习空间，提供座位预约、环境监测和学习社区功能的智能化运营平台。",
+  "environment": {
+    "zones": zoneEnvironmentData,
+    "alerts": alerts,
+    "thresholds": environmentThresholds,
+  },
   "features": [
     {
       "id": 1,
